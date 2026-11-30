@@ -135,5 +135,22 @@
         <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
     </footer>
 
+    <div id="admin-stats"></div>
+
+<script>
+  async function loadSummary() {
+    const res = await fetch('/api/admin/summary');
+    const stats = await res.json();
+    document.getElementById('admin-stats').innerHTML = `
+      <p>Beneficiaries: <strong>${stats.total_beneficiaries}</strong></p>
+      <p>Volunteers: <strong>${stats.total_volunteers}</strong></p>
+      <p>Active Courses: <strong>${stats.total_courses}</strong></p>
+      <p>Completed Sessions: <strong>${stats.completed_sessions}</strong></p>
+      <p>Average Rating: <strong>${stats.avg_rating ?? 'N/A'}</strong></p>
+    `;
+  }
+  loadSummary();
+</script>
+
 </body>
 </html>

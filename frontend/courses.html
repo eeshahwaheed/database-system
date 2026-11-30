@@ -114,5 +114,24 @@
         <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
     </footer>
 
+    <div id="courses-list"></div>
+
+<script>
+  async function loadCourses() {
+    const res = await fetch('/api/courses');
+    const courses = await res.json();
+    const container = document.getElementById('courses-list');
+
+    container.innerHTML = courses.map(c => `
+      <div class="course-card">
+        <h3>${c.course_title}</h3>
+        <p><strong>Category:</strong> ${c.category} | <strong>Level:</strong> ${c.difficulty_level}</p>
+        <p>${c.description || ''}</p>
+      </div>
+    `).join('');
+  }
+  loadCourses();
+</script>
+
 </body>
 </html>

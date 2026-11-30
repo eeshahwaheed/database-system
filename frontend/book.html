@@ -97,5 +97,46 @@
         <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
     </footer>
 
+    <form id="booking-form">
+  <input type="number" id="beneficiary_id" placeholder="Beneficiary ID (e.g. 1)" required />
+  <select id="volunteer_id" required></select>
+  <input type="datetime-local" id="slot_time" required />
+  <input type="text" id="session_topic" placeholder="Session topic" required />
+  <button type="submit">Book Session</button>
+</form>
+<p id="booking-status"></p>
+
+<script>
+  async function loadVolunteers() {
+    const res = await fetch('/api/volunteers');
+    const volunteers = await res.json();
+    const select = document.getElementById('volunteer_id');
+    select.innerHTML = volunteers.map(v =>
+      `<option value="${v.user_id}">${v.full_name} (${v.preferred_identity})</option>`
+    ).join('');
+  }
+
+  document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      beneficiary_id: Number(document.getElementById('beneficiary_id').value),
+      volunteer_id: Number(document.getElementById('volunteer_id').value),
+      slot_time: document.getElementById('slot_time').value.replace('T', ' ') + ':00',
+      session_topic: document.getElementById('session_topic').value
+    };
+
+    const res = await fetch('/api/appointments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    document.getElementById('booking-status').textContent =
+      res.ok ? `Booked! Appointment ID: ${data.appointment_id}` : `Error: ${data.error}`;
+  });
+
+  loadVolunteers();
+</script>
+
 </body>
 </html>
