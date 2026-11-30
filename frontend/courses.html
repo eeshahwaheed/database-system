@@ -24,25 +24,52 @@
     <main>
         <div class="page-header">
             <h2>Courses Catalog</h2>
-            <p>Select a learning track below to build practical skills with guided mentor check-ins.</p>
+            <p>Choose a beneficiary account or create a new one, then enroll in a course.</p>
         </div>
 
         <section class="card">
-            <div class="filter-bar">
-                <input type="text" placeholder="Search courses by title or keyword...">
-                <select>
-                    <option>All Categories</option>
-                    <option>Technology</option>
-                    <option>Legal Support</option>
-                    <option>Health &amp; Wellness</option>
-                    <option>Career Readiness</option>
+            <h3 style="margin-bottom: 0.75rem;">Beneficiary Account</h3>
+            <div class="filter-bar" style="align-items: center;">
+                <select id="beneficiary-select" style="flex: 2; min-width: 220px;">
+                    <option value="">Loading beneficiaries...</option>
                 </select>
-                <select>
-                    <option>All Levels</option>
-                    <option>Basic</option>
-                    <option>Intermediate</option>
+                <button type="button" class="btn btn-secondary btn-sm" id="select-user-btn">Use Account</button>
+                <button type="button" class="btn btn-outline btn-sm" style="color: #0f172a; border-color: #cbd5e1;" id="toggle-signup-btn">+ New Beneficiary</button>
+            </div>
+            <p id="active-user-text" style="margin-top: 0.5rem; font-weight: 600; color: #0369a1;"></p>
+
+            <form id="signup-form" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                <div class="filter-bar">
+                    <input type="text" id="su_name" placeholder="Full Name *" required>
+                    <input type="email" id="su_email" placeholder="Email *" required>
+                    <input type="text" id="su_phone" placeholder="Phone (optional)">
+                    <input type="text" id="su_identity" placeholder="Preferred Identity (optional)">
+                </div>
+                <button type="submit" class="btn btn-sm">Sign Up</button>
+                <span id="signup-msg" style="margin-left: 0.75rem; font-size: 0.9rem;"></span>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="filter-bar">
+                <input type="text" id="search-input" placeholder="Search courses by title or keyword...">
+                <select id="category-filter">
+                    <option value="All">All Categories</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Education">Education</option>
+                    <option value="Career Support">Career Support</option>
+                    <option value="Life Skills">Life Skills</option>
+                    <option value="Legal Support">Legal Support</option>
+                </select>
+                <select id="level-filter">
+                    <option value="All">All Levels</option>
+                    <option value="Basic">Basic</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
                 </select>
             </div>
+
+            <p id="enroll-status" style="margin: 0.75rem 0; font-weight: 500;"></p>
 
             <table>
                 <thead>
@@ -54,57 +81,8 @@
                         <th>Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <strong>Basic Digital Literacy</strong>
-                            <small>Computer navigation, email safety, spreadsheets, and online research.</small>
-                        </td>
-                        <td><span class="badge">Technology</span></td>
-                        <td><span class="badge badge-neutral">Basic</span></td>
-                        <td>Mon / Wed 5:00 PM</td>
-                        <td><button type="button" class="btn btn-sm">Enroll</button></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>Legal Rights and Advocacy Basics</strong>
-                            <small>Documentation essentials, workplace protections, and local support channels.</small>
-                        </td>
-                        <td><span class="badge">Legal Support</span></td>
-                        <td><span class="badge badge-neutral">Basic</span></td>
-                        <td>Tue / Thu 6:00 PM</td>
-                        <td><button type="button" class="btn btn-sm">Enroll</button></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>Introduction to Python Programming</strong>
-                            <small>Variables, loops, functions, and practical problem-solving scripts.</small>
-                        </td>
-                        <td><span class="badge">Technology</span></td>
-                        <td><span class="badge badge-neutral">Intermediate</span></td>
-                        <td>Mon / Wed 7:00 PM</td>
-                        <td><button type="button" class="btn btn-sm">Enroll</button></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>Community Health &amp; Wellbeing</strong>
-                            <small>Preventive care habits, stress recovery, and navigating local clinics.</small>
-                        </td>
-                        <td><span class="badge">Health &amp; Wellness</span></td>
-                        <td><span class="badge badge-neutral">Basic</span></td>
-                        <td>Sat 11:00 AM</td>
-                        <td><button type="button" class="btn btn-sm">Enroll</button></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <strong>Workplace Communication &amp; CV Prep</strong>
-                            <small>Writing clear job applications, interview practice, and professional etiquette.</small>
-                        </td>
-                        <td><span class="badge">Career Readiness</span></td>
-                        <td><span class="badge badge-neutral">All Levels</span></td>
-                        <td>Tue / Thu 4:30 PM</td>
-                        <td><button type="button" class="btn btn-sm">Enroll</button></td>
-                    </tr>
+                <tbody id="courses-tbody">
+                    <tr><td colspan="5">Loading courses...</td></tr>
                 </tbody>
             </table>
         </section>
@@ -114,24 +92,180 @@
         <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
     </footer>
 
-    <div id="courses-list"></div>
+    <script>
+        let allCourses = [];
 
-<script>
-  async function loadCourses() {
-    const res = await fetch('/api/courses');
-    const courses = await res.json();
-    const container = document.getElementById('courses-list');
+        function getActiveUser() {
+            try {
+                return JSON.parse(sessionStorage.getItem('mosaicActiveUser') || 'null');
+            } catch {
+                return null;
+            }
+        }
 
-    container.innerHTML = courses.map(c => `
-      <div class="course-card">
-        <h3>${c.course_title}</h3>
-        <p><strong>Category:</strong> ${c.category} | <strong>Level:</strong> ${c.difficulty_level}</p>
-        <p>${c.description || ''}</p>
-      </div>
-    `).join('');
-  }
-  loadCourses();
-</script>
+        function setActiveUser(user) {
+            if (user) {
+                sessionStorage.setItem('mosaicActiveUser', JSON.stringify(user));
+            } else {
+                sessionStorage.removeItem('mosaicActiveUser');
+            }
+            const el = document.getElementById('active-user-text');
+            el.textContent = user
+                ? `Active Beneficiary: ${user.full_name} (ID #${user.user_id})`
+                : 'No beneficiary selected.';
+        }
+
+        async function loadBeneficiaries() {
+            const select = document.getElementById('beneficiary-select');
+            try {
+                const res = await fetch('/api/beneficiaries');
+                const list = await res.json();
+                if (!Array.isArray(list) || list.length === 0) return;
+
+                const active = getActiveUser();
+                select.innerHTML = list.map(u =>
+                    `<option value="${u.user_id}" data-name="${u.full_name}">${u.full_name} (ID #${u.user_id})</option>`
+                ).join('');
+
+                if (active && list.some(u => Number(u.user_id) === Number(active.user_id))) {
+                    select.value = String(active.user_id);
+                    setActiveUser(active);
+                } else {
+                    select.value = String(list[0].user_id);
+                    setActiveUser({ user_id: list[0].user_id, full_name: list[0].full_name });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        document.getElementById('select-user-btn').addEventListener('click', () => {
+            const select = document.getElementById('beneficiary-select');
+            const opt = select.options[select.selectedIndex];
+            if (!opt || !opt.value) return;
+            setActiveUser({ user_id: Number(opt.value), full_name: opt.dataset.name || opt.textContent });
+        });
+
+        document.getElementById('toggle-signup-btn').addEventListener('click', () => {
+            const form = document.getElementById('signup-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('signup-msg');
+            try {
+                const res = await fetch('/api/beneficiaries/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('su_name').value.trim(),
+                        email: document.getElementById('su_email').value.trim(),
+                        phone: document.getElementById('su_phone').value.trim(),
+                        preferred_identity: document.getElementById('su_identity').value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    msg.textContent = data.error || 'Sign up failed.';
+                    return;
+                }
+                setActiveUser({ user_id: data.user_id, full_name: data.full_name });
+                msg.textContent = `Created ${data.full_name} (ID #${data.user_id}).`;
+                e.target.reset();
+                await loadBeneficiaries();
+            } catch (err) {
+                msg.textContent = err.message;
+            }
+        });
+
+        function renderCourses() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const cat = document.getElementById('category-filter').value;
+            const lvl = document.getElementById('level-filter').value;
+            const tbody = document.getElementById('courses-tbody');
+
+            const filtered = allCourses.filter(c => {
+                const matchQ = !q || (c.course_title || '').toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q);
+                const matchCat = cat === 'All' || c.category === cat;
+                const matchLvl = lvl === 'All' || c.difficulty_level === lvl;
+                return matchQ && matchCat && matchLvl;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5">No matching courses found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => `
+                <tr>
+                    <td>
+                        <strong>${c.course_title}</strong>
+                        <small>${c.description || ''}</small>
+                    </td>
+                    <td><span class="badge">${c.category}</span></td>
+                    <td><span class="badge badge-neutral">${c.difficulty_level}</span></td>
+                    <td>${c.schedule || 'Flexible Schedule'}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm enroll-btn" data-course-id="${c.course_id}">Enroll</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch('/api/courses');
+                const courses = await res.json();
+                allCourses = Array.isArray(courses) ? courses : [];
+            } catch (err) {
+                allCourses = [];
+            }
+            renderCourses();
+        }
+
+        document.getElementById('courses-tbody').addEventListener('click', async (e) => {
+            const btn = e.target.closest('.enroll-btn');
+            if (!btn) return;
+
+            const activeUser = getActiveUser();
+            const statusEl = document.getElementById('enroll-status');
+            if (!activeUser || !activeUser.user_id) {
+                statusEl.textContent = 'Select or sign up a beneficiary first.';
+                return;
+            }
+
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/enrollments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        beneficiary_id: activeUser.user_id,
+                        course_id: Number(btn.dataset.courseId)
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    statusEl.textContent = `Enrolled ${activeUser.full_name} (ID #${data.enrollment_id}).`;
+                    btn.textContent = 'Enrolled';
+                } else {
+                    statusEl.textContent = data.error || 'Could not enroll.';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                statusEl.textContent = err.message;
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('search-input').addEventListener('input', renderCourses);
+        document.getElementById('category-filter').addEventListener('change', renderCourses);
+        document.getElementById('level-filter').addEventListener('change', renderCourses);
+
+        loadBeneficiaries();
+        loadCourses();
+    </script>
 
 </body>
 </html>

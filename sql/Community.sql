@@ -1,4 +1,4 @@
-CREATE DATABASE Community_db;
+CREATE DATABASE IF NOT EXISTS Community_db;
 USE Community_db;
 
 DROP TABLE IF EXISTS Feedback;
@@ -171,4 +171,94 @@ SELECT
     (SELECT ROUND(AVG(rating), 2) FROM Feedback) AS Platform_Avg_Rating;
 
 
+-- ==========================================
+-- 6. ALTER TABLE (DDL evolution from slides)
+-- ==========================================
+-- Add a column with a DEFAULT value so existing rows are filled safely
+ALTER TABLE Courses ADD COLUMN schedule VARCHAR(60) DEFAULT 'Flexible Schedule';
 
+-- Add a named CHECK constraint (tested against existing rows)
+ALTER TABLE Enrollments ADD CONSTRAINT chk_progress_range CHECK (progress_percentage BETWEEN 0 AND 100);
+
+
+-- ==========================================
+-- 7. SAFE DML: UPDATE & DELETE (with WHERE & IS NULL)
+-- ==========================================
+-- Preview first, then update progress and mark completed when 100%
+SELECT enrollment_id, beneficiary_id, course_id, progress_percentage, completion_status
+FROM Enrollments
+WHERE enrollment_id = 1;
+
+UPDATE Enrollments
+SET progress_percentage = 100,
+    completion_status = 'Completed'
+WHERE enrollment_id = 1;
+
+-- Safe NULL check example (never use = NULL)
+SELECT feedback_id, appointment_id, rating
+FROM Feedback
+WHERE comments IS NULL;
+
+-- Delete cancelled appointments (none currently, safe pattern)
+DELETE FROM Appointments
+WHERE status = 'Cancelled';
+
+
+-- ==========================================
+-- 8. TRANSACTIONS (TCL): COMMIT, ROLLBACK, SAVEPOINT
+-- ==========================================
+
+-- A) Atomic transaction that commits: new beneficiary + course enrollment
+START TRANSACTION;
+INSERT INTO Users (full_name, email, password, role, phone, preferred_identity)
+VALUES ('Nadia Farooq', 'nadia.farooq@example.com', 'hash_pass_nadia', 'Beneficiary', '+923059988776', 'Female');
+
+SET @nadia_id = LAST_INSERT_ID();
+
+INSERT INTO Enrollments (beneficiary_id, course_id, enrollment_date, progress_percentage, completion_status)
+VALUES (@nadia_id, 2, CURDATE(), 0, 'Enrolled');
+COMMIT;
+
+-- B) Full ROLLBACK demo:
+-- Zara (user_id = 1) is already enrolled in course_id = 1 (UNIQUE (beneficiary_id, course_id)).
+-- If a statement fails in MySQL, earlier pending statements stay open until ROLLBACK is run.
+START TRANSACTION;
+INSERT INTO Appointments (beneficiary_id, volunteer_id, slot_time, session_topic, status)
+VALUES (1, 7, '2026-12-05 10:00:00', 'Follow-up Session', 'Pending');
+
+-- Uncomment the line below to trigger ER_DUP_ENTRY, then run ROLLBACK:
+-- INSERT INTO Enrollments (beneficiary_id, course_id, enrollment_date) VALUES (1, 1, CURDATE());
+ROLLBACK;
+
+-- C) SAVEPOINT & ROLLBACK TO for partial undo:
+-- Insert an appointment, save a point, update status, roll back only to the savepoint, then COMMIT.
+START TRANSACTION;
+INSERT INTO Appointments (beneficiary_id, volunteer_id, slot_time, session_topic, status)
+VALUES (2, 8, '2026-12-06 11:00:00', 'Mentorship Check-in', 'Pending');
+
+SET @appt_sp_id = LAST_INSERT_ID();
+SAVEPOINT sp_before_status;
+
+UPDATE Appointments
+SET status = 'Confirmed'
+WHERE appointment_id = @appt_sp_id;
+
+-- Undo only the status change back to 'Pending', keeping the inserted appointment
+ROLLBACK TO SAVEPOINT sp_before_status;
+COMMIT;
+
+
+-- ==========================================
+-- 9. CONCURRENCY & ROW LOCKING (SELECT ... FOR UPDATE)
+-- ==========================================
+START TRANSACTION;
+SELECT enrollment_id, progress_percentage, completion_status
+FROM Enrollments
+WHERE enrollment_id = 2
+FOR UPDATE;
+
+UPDATE Enrollments
+SET progress_percentage = 100,
+    completion_status = 'Completed'
+WHERE enrollment_id = 2;
+COMMIT;

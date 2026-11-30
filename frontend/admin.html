@@ -24,133 +24,121 @@
     <main>
         <div class="page-header">
             <h2>Admin Overview</h2>
-            <p>Monitor community participation, course enrollments, and volunteer session activity.</p>
+            <p>Live database metrics for beneficiaries, volunteers, courses, and feedback.</p>
         </div>
 
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-label">Total Beneficiaries</div>
-                <div class="kpi-value">6</div>
-                <div class="kpi-sub">Active cohort members</div>
+        <section class="card" id="admin-gate">
+            <h3 style="margin-bottom: 0.5rem;">Admin Passcode</h3>
+            <form id="admin-auth-form" class="filter-bar" style="align-items: center;">
+                <input type="password" id="passcode-input" placeholder="Enter passcode (default: mosaic2026)" required>
+                <button type="submit" class="btn">Unlock</button>
+            </form>
+            <p id="auth-msg" style="margin-top: 0.5rem; color: #b91c1c;"></p>
+        </section>
+
+        <div id="admin-content" style="display: none;">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Beneficiaries</div>
+                    <div class="kpi-value" id="kpi-ben">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Active Volunteers</div>
+                    <div class="kpi-value" id="kpi-vol">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Active Courses</div>
+                    <div class="kpi-value" id="kpi-crs">—</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Avg Feedback</div>
+                    <div class="kpi-value" id="kpi-rat">—</div>
+                    <div class="kpi-sub" id="kpi-comp">Completed sessions: —</div>
+                </div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Active Volunteers</div>
-                <div class="kpi-value">6</div>
-                <div class="kpi-sub">Across 4 specialties</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Active Courses</div>
-                <div class="kpi-value">8</div>
-                <div class="kpi-sub">Open for enrollment</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Avg Feedback</div>
-                <div class="kpi-value">4.67</div>
-                <div class="kpi-sub">Out of 5.00 rating</div>
-            </div>
+
+            <section class="card">
+                <h3 style="margin-bottom: 0.75rem;">Volunteer Activity</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Identity</th>
+                            <th>Sessions</th>
+                            <th>Avg Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vol-tbody">
+                        <tr><td colspan="4">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </section>
         </div>
-
-        <section class="card">
-            <h3 style="margin-bottom: 0.75rem;">Platform Overview</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Category</th>
-                        <th>Record Type</th>
-                        <th>Total Count</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Users</strong></td>
-                        <td>Registered Beneficiaries</td>
-                        <td>6</td>
-                        <td><span class="badge badge-success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Courses</strong></td>
-                        <td>Published Modules</td>
-                        <td>8</td>
-                        <td><span class="badge badge-success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Enrollments</strong></td>
-                        <td>Course Registrations</td>
-                        <td>14</td>
-                        <td><span class="badge">In Progress</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Feedback</strong></td>
-                        <td>Completed Reviews</td>
-                        <td>9</td>
-                        <td><span class="badge badge-neutral">4.67 Avg</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="card">
-            <h3 style="margin-bottom: 0.75rem;">Volunteer Activity</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Volunteer Lead</th>
-                        <th>Role / Specialization</th>
-                        <th>Sessions Completed</th>
-                        <th>Availability</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Dr. Sarah Gill</strong></td>
-                        <td>Health &amp; Wellness Guidance</td>
-                        <td>4 sessions</td>
-                        <td><span class="badge badge-success">Open</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Aisha Mughal</strong></td>
-                        <td>Policy &amp; Rights Consultation</td>
-                        <td>3 sessions</td>
-                        <td><span class="badge badge-success">Open</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Nisha Rao</strong></td>
-                        <td>Legal Assistance &amp; Support</td>
-                        <td>5 sessions</td>
-                        <td><span class="badge badge-neutral">Limited</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Jannat Ali</strong></td>
-                        <td>Educational Tutoring</td>
-                        <td>4 sessions</td>
-                        <td><span class="badge badge-success">Open</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
     </main>
 
     <footer>
         <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
     </footer>
 
-    <div id="admin-stats"></div>
+    <script>
+        const PASS_KEY = 'mosaicAdminPasscode';
 
-<script>
-  async function loadSummary() {
-    const res = await fetch('/api/admin/summary');
-    const stats = await res.json();
-    document.getElementById('admin-stats').innerHTML = `
-      <p>Beneficiaries: <strong>${stats.total_beneficiaries}</strong></p>
-      <p>Volunteers: <strong>${stats.total_volunteers}</strong></p>
-      <p>Active Courses: <strong>${stats.total_courses}</strong></p>
-      <p>Completed Sessions: <strong>${stats.completed_sessions}</strong></p>
-      <p>Average Rating: <strong>${stats.avg_rating ?? 'N/A'}</strong></p>
-    `;
-  }
-  loadSummary();
-</script>
+        async function loadSummary(passcode) {
+            const res = await fetch(`/api/admin/summary?passcode=${encodeURIComponent(passcode)}`, {
+                headers: { 'x-admin-passcode': passcode }
+            });
+            if (!res.ok) throw new Error('Unauthorized');
+            const data = await res.json();
+
+            document.getElementById('admin-gate').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+
+            document.getElementById('kpi-ben').textContent = data.total_beneficiaries ?? 0;
+            document.getElementById('kpi-vol').textContent = data.total_volunteers ?? 0;
+            document.getElementById('kpi-crs').textContent = data.total_courses ?? 0;
+            document.getElementById('kpi-rat').textContent = data.avg_rating ?? 'N/A';
+            document.getElementById('kpi-comp').textContent = `Completed sessions: ${data.completed_sessions ?? 0}`;
+
+            const tbody = document.getElementById('vol-tbody');
+            const vols = Array.isArray(data.volunteers) ? data.volunteers : [];
+            tbody.innerHTML = vols.map(v => `
+                <tr>
+                    <td><strong>${v.full_name}</strong></td>
+                    <td>${v.preferred_identity || 'Volunteer'}</td>
+                    <td>${v.total_sessions}</td>
+                    <td>${v.avg_rating ?? 'N/A'}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('admin-auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const passcode = document.getElementById('passcode-input').value.trim();
+            const msg = document.getElementById('auth-msg');
+            try {
+                const res = await fetch('/api/admin/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ passcode })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.authorized) {
+                    msg.textContent = data.error || 'Access denied.';
+                    return;
+                }
+                sessionStorage.setItem(PASS_KEY, passcode);
+                msg.textContent = '';
+                await loadSummary(passcode);
+            } catch (err) {
+                msg.textContent = err.message;
+            }
+        });
+
+        const saved = sessionStorage.getItem(PASS_KEY);
+        if (saved) {
+            loadSummary(saved).catch(() => sessionStorage.removeItem(PASS_KEY));
+        }
+    </script>
 
 </body>
 </html>

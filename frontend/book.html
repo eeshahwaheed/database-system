@@ -24,25 +24,27 @@
     <main>
         <div class="page-header">
             <h2>Book Your Session</h2>
-            <p>Request a one-on-one mentorship or support appointment with a volunteer lead.</p>
+            <p>Request a one-on-one session with a volunteer lead.</p>
         </div>
+
+        <section class="card">
+            <div class="filter-bar" style="align-items: center;">
+                <select id="beneficiary-select" style="flex: 2; min-width: 220px;">
+                    <option value="">Loading beneficiaries...</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="select-user-btn">Use Account</button>
+            </div>
+            <p id="active-user-text" style="margin-top: 0.5rem; font-weight: 600; color: #0369a1;"></p>
+        </section>
 
         <div class="grid-2-booking">
             <section class="card">
                 <h3 style="margin-bottom: 1rem;">Request an Appointment</h3>
                 <form id="booking-form">
                     <div class="form-group">
-                        <label for="full_name">Full Name</label>
-                        <input type="text" id="full_name" name="full_name" placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="form-group">
                         <label for="volunteer">Select Volunteer Lead</label>
                         <select id="volunteer" name="volunteer" required>
-                            <option value="7">Dr. Sarah Gill — Health &amp; Wellness Guidance</option>
-                            <option value="8">Aisha Mughal — Policy &amp; Rights Consultation</option>
-                            <option value="9">Nisha Rao — Legal Assistance &amp; Support</option>
-                            <option value="10">Jannat Ali — Educational Tutoring</option>
+                            <option value="">Loading volunteers...</option>
                         </select>
                     </div>
 
@@ -58,11 +60,11 @@
 
                     <div class="form-group">
                         <label for="notes">Special Notes (Optional)</label>
-                        <textarea id="notes" name="notes" rows="4" placeholder="Share any background details or questions ahead of time..."></textarea>
+                        <textarea id="notes" name="notes" rows="4" placeholder="Optional notes..."></textarea>
                     </div>
 
                     <button type="submit" class="btn" style="width: 100%;">Request Booking</button>
-                    <p id="booking-status" style="margin-top: 0.75rem;"></p>
+                    <p id="booking-status" style="margin-top: 0.75rem; font-weight: 500;"></p>
                 </form>
             </section>
 
@@ -74,20 +76,12 @@
                         <span>45 minutes per session</span>
                     </li>
                     <li>
-                        <strong>Format &amp; Location</strong>
-                        <span>Online (Video / Audio Call) or Community Center</span>
-                    </li>
-                    <li>
                         <strong>Cost</strong>
-                        <span>Free for all registered beneficiaries</span>
+                        <span>Free for registered beneficiaries</span>
                     </li>
                     <li>
                         <strong>Confidentiality</strong>
-                        <span>All discussions remain strictly private between you and your volunteer lead.</span>
-                    </li>
-                    <li>
-                        <strong>Preparation Tip</strong>
-                        <span>Jot down 2–3 key questions beforehand so you get the most out of your time.</span>
+                        <span>Private between you and your volunteer lead</span>
                     </li>
                 </ul>
             </aside>
@@ -99,10 +93,60 @@
     </footer>
 
     <script>
+        function getActiveUser() {
+            try {
+                return JSON.parse(sessionStorage.getItem('mosaicActiveUser') || 'null');
+            } catch {
+                return null;
+            }
+        }
+
+        function setActiveUser(user) {
+            if (user) {
+                sessionStorage.setItem('mosaicActiveUser', JSON.stringify(user));
+            } else {
+                sessionStorage.removeItem('mosaicActiveUser');
+            }
+            const el = document.getElementById('active-user-text');
+            el.textContent = user
+                ? `Booking as: ${user.full_name} (ID #${user.user_id})`
+                : 'No beneficiary selected.';
+        }
+
+        async function loadBeneficiaries() {
+            const select = document.getElementById('beneficiary-select');
+            try {
+                const res = await fetch('/api/beneficiaries');
+                const list = await res.json();
+                if (!Array.isArray(list) || list.length === 0) return;
+
+                const active = getActiveUser();
+                select.innerHTML = list.map(u =>
+                    `<option value="${u.user_id}" data-name="${u.full_name}">${u.full_name} (ID #${u.user_id})</option>`
+                ).join('');
+
+                if (active && list.some(u => Number(u.user_id) === Number(active.user_id))) {
+                    select.value = String(active.user_id);
+                    setActiveUser(active);
+                } else {
+                    select.value = String(list[0].user_id);
+                    setActiveUser({ user_id: list[0].user_id, full_name: list[0].full_name });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        document.getElementById('select-user-btn').addEventListener('click', () => {
+            const select = document.getElementById('beneficiary-select');
+            const opt = select.options[select.selectedIndex];
+            if (!opt || !opt.value) return;
+            setActiveUser({ user_id: Number(opt.value), full_name: opt.dataset.name || opt.textContent });
+        });
+
         async function loadVolunteers() {
             try {
                 const res = await fetch('/api/volunteers');
-                if (!res.ok) return;
                 const volunteers = await res.json();
                 if (!Array.isArray(volunteers) || volunteers.length === 0) return;
 
@@ -111,44 +155,48 @@
                     `<option value="${v.user_id}">${v.full_name} — ${v.preferred_identity || 'Volunteer'}</option>`
                 ).join('');
             } catch (err) {
-                console.error('Failed to load volunteers:', err);
+                console.error(err);
             }
         }
 
         document.getElementById('booking-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const activeUser = getActiveUser();
             const statusEl = document.getElementById('booking-status');
+
+            if (!activeUser || !activeUser.user_id) {
+                statusEl.textContent = 'Select a beneficiary account first.';
+                return;
+            }
+
             const rawSlot = document.getElementById('slot_time').value;
             const formattedSlot = rawSlot.length === 16 ? `${rawSlot.replace('T', ' ')}:00` : rawSlot.replace('T', ' ');
-
-            const payload = {
-                full_name: document.getElementById('full_name').value.trim(),
-                beneficiary_id: 1,
-                volunteer_id: Number(document.getElementById('volunteer').value),
-                session_topic: document.getElementById('topic').value.trim(),
-                slot_time: formattedSlot,
-                notes: document.getElementById('notes').value.trim()
-            };
 
             try {
                 const res = await fetch('/api/appointments', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        beneficiary_id: activeUser.user_id,
+                        volunteer_id: Number(document.getElementById('volunteer').value),
+                        session_topic: document.getElementById('topic').value.trim(),
+                        slot_time: formattedSlot,
+                        notes: document.getElementById('notes').value.trim()
+                    })
                 });
                 const data = await res.json();
                 if (res.ok) {
-                    statusEl.textContent = `Booked! Appointment ID: ${data.appointment_id ?? 'saved'}`;
+                    statusEl.textContent = `Booked! Appointment ID: ${data.appointment_id}.`;
                     e.target.reset();
-                    await loadVolunteers();
                 } else {
-                    statusEl.textContent = `Error: ${data.error || res.statusText}`;
+                    statusEl.textContent = data.error || 'Booking failed.';
                 }
             } catch (err) {
-                statusEl.textContent = `Request failed: ${err.message}`;
+                statusEl.textContent = err.message;
             }
         });
 
+        loadBeneficiaries();
         loadVolunteers();
     </script>
 
