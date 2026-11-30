@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Session - Mosaic Community Network</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-mark">M</div>
+            <h1>Mosaic Community Network</h1>
+        </div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="book.html" class="active">Book Session</a>
+            <a href="admin.html">Admin Panel</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h2>Book Your Session</h2>
+            <p>Request a one-on-one mentorship or support appointment with a volunteer lead.</p>
+        </div>
+
+        <div class="grid-2-booking">
+            <section class="card">
+                <h3 style="margin-bottom: 1rem;">Request an Appointment</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" placeholder="Enter your full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="volunteer">Select Volunteer Lead</label>
+                        <select id="volunteer" name="volunteer">
+                            <option value="7">Dr. Sarah Gill — Health &amp; Wellness Guidance</option>
+                            <option value="8">Aisha Mughal — Policy &amp; Rights Consultation</option>
+                            <option value="9">Nisha Rao — Legal Assistance &amp; Support</option>
+                            <option value="10">Jannat Ali — Educational Tutoring</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="topic">Session Topic</label>
+                        <input type="text" id="topic" name="topic" placeholder="e.g. Legal documentation review or study plan">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="slot_time">Preferred Date &amp; Time</label>
+                        <input type="datetime-local" id="slot_time" name="slot_time">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Special Notes (Optional)</label>
+                        <textarea id="notes" name="notes" rows="4" placeholder="Share any background details or questions ahead of time..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn" style="width: 100%;">Request Booking</button>
+                </form>
+            </section>
+
+            <aside class="card">
+                <h3 style="margin-bottom: 0.75rem;">Session Information</h3>
+                <ul class="info-list">
+                    <li>
+                        <strong>Duration</strong>
+                        <span>45 minutes per session</span>
+                    </li>
+                    <li>
+                        <strong>Format &amp; Location</strong>
+                        <span>Online (Video / Audio Call) or Community Center</span>
+                    </li>
+                    <li>
+                        <strong>Cost</strong>
+                        <span>Free for all registered beneficiaries</span>
+                    </li>
+                    <li>
+                        <strong>Confidentiality</strong>
+                        <span>All discussions remain strictly private between you and your volunteer lead.</span>
+                    </li>
+                    <li>
+                        <strong>Preparation Tip</strong>
+                        <span>Jot down 2–3 key questions beforehand so you get the most out of your time.</span>
+                    </li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Mosaic Community Network. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
