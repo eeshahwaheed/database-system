@@ -161,6 +161,49 @@ app.post('/api/appointments', async (req, res) => {
   }
 });
 
+// Submit session feedback (rating 1-5) inside a transaction
+app.post('/api/feedback', async (req, res) => {
+  const { appointment_id, rating, comments } = req.body;
+  const numericRating = Number(rating);
+
+  if (!appointment_id || !Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
+    return res.status(400).json({ error: 'Valid appointment_id and rating (1 to 5) are required.' });
+  }
+
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [appts] = await conn.query(
+      'SELECT appointment_id FROM Appointments WHERE appointment_id = ?',
+      [Number(appointment_id)]
+    );
+    if (appts.length === 0) {
+      throw new Error('Appointment ID not found.');
+    }
+
+    const [result] = await conn.query(
+      'INSERT INTO Feedback (appointment_id, rating, comments) VALUES (?, ?, ?)',
+      [Number(appointment_id), numericRating, comments ? String(comments).trim() : null]
+    );
+
+    await conn.commit();
+    res.status(201).json({
+      feedback_id: result.insertId,
+      message: 'Feedback submitted.'
+    });
+  } catch (err) {
+    await conn.rollback();
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Feedback already submitted for this appointment.' });
+    }
+    res.status(400).json({ error: err.message });
+  } finally {
+    conn.release();
+  }
+});
+
+
 // Enroll beneficiary in a course inside a transaction
 app.post('/api/enrollments', async (req, res) => {
   const beneficiaryId = req.body.beneficiary_id ?? req.body.user_id;
