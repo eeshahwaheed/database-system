@@ -1,4 +1,4 @@
-/* 1. Reset & Base Typography */
+/* 1.Typography */
 * {
     margin: 0;
     padding: 0;
@@ -106,7 +106,7 @@ main {
     font-size: 1rem;
 }
 
-/* 4. Hero Banner (Home Page) */
+/* 4. Hero Banner  */
 .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
@@ -136,7 +136,7 @@ main {
     flex-wrap: wrap;
 }
 
-/* 5. Grid Layouts (3-Column Home Cards, 2-Column Booking, 4-Column Admin KPIs) */
+/* 5. Grid Layouts */
 .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -268,7 +268,7 @@ main {
     font-size: 0.85rem;
 }
 
-/* 7. Filter Bar & Tables (Courses & Admin) */
+/* 7. Filter Bar & Tables  */
 .filter-bar {
     display: flex;
     gap: 0.85rem;
@@ -339,7 +339,7 @@ td small {
     color: #15803d;
 }
 
-/* 8. Forms & Session Info Sidebar (Book Session) */
+/* 8. (Book Session) */
 .form-group {
     margin-bottom: 1.15rem;
 }
