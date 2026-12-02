@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS Enrollments;
 DROP TABLE IF EXISTS Courses;
 DROP TABLE IF EXISTS Users;
 
--- 1. Create Users Table (Beneficiaries, Volunteers, Admins)
+
 CREATE TABLE Users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE Users (
     registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. Create Courses Table (Educational & Skill Tracks)
+
 CREATE TABLE Courses (
     course_id INT AUTO_INCREMENT PRIMARY KEY,
     course_title VARCHAR(150) NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE Courses (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Create Enrollments Table (M:N relationship between Beneficiaries & Courses)
+
 CREATE TABLE Enrollments (
     enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
     beneficiary_id INT NOT NULL,
@@ -42,7 +42,6 @@ CREATE TABLE Enrollments (
     UNIQUE (beneficiary_id, course_id)
 );
 
--- 4. Create Appointments Table (Booking system connecting Beneficiaries & Volunteers)
 CREATE TABLE Appointments (
     appointment_id INT AUTO_INCREMENT PRIMARY KEY,
     beneficiary_id INT NOT NULL,
@@ -55,7 +54,7 @@ CREATE TABLE Appointments (
     FOREIGN KEY (volunteer_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
--- 5. Create Feedback Table (Tracks system benefits & outcomes)
+
 CREATE TABLE Feedback (
     feedback_id INT AUTO_INCREMENT PRIMARY KEY,
     appointment_id INT NOT NULL UNIQUE,
@@ -66,7 +65,7 @@ CREATE TABLE Feedback (
 );
 
 -- ==========================================
--- 1. INSERT USERS (Beneficiaries, Volunteers, Admins)
+-- 1. INSERT USERS 
 -- ==========================================
 INSERT INTO Users (full_name, email, password, role, phone, preferred_identity) VALUES
 -- Beneficiaries 
@@ -77,7 +76,7 @@ INSERT INTO Users (full_name, email, password, role, phone, preferred_identity) 
 ('Hina Tariq', 'hina@example.com', 'hash_pass5', 'Beneficiary', '+923035556666', 'Female (Older Adult)'),
 ('Danyal Noor', 'danyal@example.com', 'hash_pass6', 'Beneficiary', '+923047778888', 'Intersex'),
 
--- Volunteers (Activists, Educators, Professionals)
+-- Volunteers 
 ('Dr. Sarah Gill', 'sarah.gill@platform.org', 'hash_pass7', 'Volunteer', '+923331112233', 'Transgender Woman'),
 ('Aisha Mughal', 'aisha.mughal@platform.org', 'hash_pass8', 'Volunteer', '+923334445566', 'Transgender Woman'),
 ('Nisha Rao', 'nisha.rao@platform.org', 'hash_pass9', 'Volunteer', '+923337778899', 'Transgender Woman'),
@@ -91,7 +90,7 @@ INSERT INTO Users (full_name, email, password, role, phone, preferred_identity) 
 
 
 -- ==========================================
--- 2. INSERT COURSES (Educational & Skill Tracks)
+-- 2. INSERT COURSES 
 -- ==========================================
 INSERT INTO Courses (course_title, category, description, difficulty_level) VALUES
 ('Basic Digital Literacy', 'Technology', 'Introductory computer navigation and web tools', 'Basic'),
@@ -105,7 +104,7 @@ INSERT INTO Courses (course_title, category, description, difficulty_level) VALU
 
 
 -- ==========================================
--- 3. INSERT ENROLLMENTS (Beneficiaries linked to Courses)
+-- 3. INSERT ENROLLMENTS 
 -- ==========================================
 INSERT INTO Enrollments (beneficiary_id, course_id, enrollment_date, progress_percentage, completion_status) VALUES
 (1, 1, '2026-10-01', 85, 'In Progress'),
@@ -119,7 +118,7 @@ INSERT INTO Enrollments (beneficiary_id, course_id, enrollment_date, progress_pe
 
 
 -- ==========================================
--- 4. INSERT APPOINTMENTS (Beneficiaries booked with Volunteers)
+-- 4. INSERT APPOINTMENTS 
 -- ==========================================
 INSERT INTO Appointments (beneficiary_id, volunteer_id, slot_time, session_topic, status) VALUES
 (1, 7, '2026-11-12 10:00:00', 'Health & Wellness Guidance', 'Completed'),
@@ -131,7 +130,7 @@ INSERT INTO Appointments (beneficiary_id, volunteer_id, slot_time, session_topic
 
 
 -- ==========================================
--- 5. INSERT FEEDBACK (Linked to completed appointments)
+-- 5. INSERT FEEDBACK 
 -- ==========================================
 INSERT INTO Feedback (appointment_id, rating, comments) VALUES
 (1, 5, 'Invaluable medical and health guidance. Truly appreciated!'),
@@ -242,6 +241,7 @@ COMMIT;
 -- ==========================================
 -- 9. CONCURRENCY & ROW LOCKING 
 -- ==========================================
+
 START TRANSACTION;
 SELECT enrollment_id, progress_percentage, completion_status
 FROM Enrollments
